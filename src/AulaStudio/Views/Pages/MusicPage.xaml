@@ -60,13 +60,14 @@
                                       Text="{Binding Value, ElementName=Sensitivity}" />
                     </Grid>
 
-                    <Grid x:Name="PulseRange" Margin="0,8,0,0">
+                    <Grid x:Name="PulseOptions" Margin="0,8,0,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="130" />
                             <ColumnDefinition Width="*" MaxWidth="420" />
                             <ColumnDefinition Width="48" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
@@ -80,6 +81,11 @@
                                 IsSnapToTickEnabled="True" TickPlacement="BottomRight" ValueChanged="OnPulseRangeChanged" />
                         <ui:TextBlock Grid.Row="1" Grid.Column="2" Margin="0,8,0,0" VerticalAlignment="Center" TextAlignment="Right"
                                       Text="{Binding Value, ElementName=PulseMax, StringFormat={}{0:0}%}" />
+                        <ui:TextBlock Grid.Row="2" Margin="0,8,0,0" VerticalAlignment="Center" Text="{l:Tr Music_PulseFade}" />
+                        <Slider x:Name="PulseFade" Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" Minimum="0.4" Maximum="3" TickFrequency="0.2" LargeChange="0.4" SmallChange="0.2"
+                                IsSnapToTickEnabled="True" TickPlacement="BottomRight" ValueChanged="OnSettingChanged" />
+                        <ui:TextBlock Grid.Row="2" Grid.Column="2" Margin="0,8,0,0" VerticalAlignment="Center" TextAlignment="Right"
+                                      Text="{Binding Value, ElementName=PulseFade, StringFormat={}{0:0.0} s}" />
                     </Grid>
                 </StackPanel>
             </ui:Card>

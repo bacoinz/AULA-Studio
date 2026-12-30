@@ -291,6 +291,7 @@
   <data name="Music_Sensitivity" xml:space="preserve"><value>Sensibilidade</value></data>
   <data name="Music_PulseMin" xml:space="preserve"><value>Brilho mínimo</value></data>
   <data name="Music_PulseMax" xml:space="preserve"><value>Brilho máximo</value></data>
+  <data name="Music_PulseFade" xml:space="preserve"><value>Tempo a apagar</value></data>
   <data name="Music_Note" xml:space="preserve"><value>Funciona enquanto a app estiver aberta (também na bandeja). Ao parar, o teclado volta à iluminação que tinhas; qualquer outra alteração ao teclado também termina este modo.</value></data>
   <data name="Screen_Compose" xml:space="preserve"><value>Criar imagem</value></data>
   <data name="Composer_Title" xml:space="preserve"><value>Criar imagem para o ecrã</value></data>

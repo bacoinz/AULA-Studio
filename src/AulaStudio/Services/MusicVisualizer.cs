@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using NAudio.CoreAudioApi;
 using NAudio.Dsp;
 using NAudio.Wave;
@@ -33,6 +34,9 @@ public sealed class MusicSettings
 
     /// <summary>Bass pulse brightness at full bass, 0–100 %.</summary>
     public int PulseMaxBrightness { get; set; } = 100;
+
+    /// <summary>How long the bass pulse takes to fade from a beat to its lowest brightness.</summary>
+    public int PulseFadeMs { get; set; } = MusicVisualizer.ShortestPulseFadeMs;
 }
 
 /// <summary>
@@ -56,10 +60,16 @@ public sealed class MusicVisualizer : IDisposable
     private int _channels = 2;
     private double _hue;
     private double _peakDb = -100;
+    private double _pulse;
+    private double _pulseBeat;
+    private long _pulseTime = Stopwatch.GetTimestamp();
 
     private const double RangeDb = 24;
     private const double PeakFallPerFrame = 0.15;
     private const double SilenceDb = -45;
+
+    /// <summary>About how long the smoothed levels take to fall by themselves, so a shorter fade would change nothing.</summary>
+    public const int ShortestPulseFadeMs = 400;
 
     public MusicSettings Settings { get; set; } = new();
 
@@ -102,6 +112,7 @@ public sealed class MusicVisualizer : IDisposable
         _capture.StopRecording();
         _capture.Dispose();
         _capture = null;
+        _pulse = 0;
         lock (_lock)
         {
             Array.Clear(_ring);
@@ -167,6 +178,21 @@ public sealed class MusicVisualizer : IDisposable
         lock (_lock) return (float[])_levels.Clone();
     }
 
+    /// <summary>
+    /// Follows the bass up at once, then fades to nothing over the chosen time. Bass weaker than the
+    /// fade is ignored, which hides the small ups and downs between beats.
+    /// </summary>
+    private double Pulse(double bass)
+    {
+        // Real time rather than frames, since the frame rate varies.
+        var now = Stopwatch.GetTimestamp();
+        var elapsed = Stopwatch.GetElapsedTime(_pulseTime, now).TotalMilliseconds;
+        _pulseTime = now;
+        var faded = Settings.PulseFadeMs > ShortestPulseFadeMs ? _pulse - _pulseBeat * elapsed / Settings.PulseFadeMs : 0;
+        if (bass >= faded) return _pulse = _pulseBeat = bass;
+        return _pulse = faded;
+    }
+
     /// <summary>The next frame of key colours by light index; keys left out are dark.</summary>
     public Dictionary<int, (byte R, byte G, byte B)> Frame()
     {
@@ -176,6 +202,7 @@ public sealed class MusicVisualizer : IDisposable
         var frame = new Dictionary<int, (byte, byte, byte)>();
         var bass = levels.Take(4).Average();
         var overall = levels.Average();
+        var pulse = Pulse(bass);
         var pulseMin = Settings.PulseMinBrightness / 100.0;
         var pulseMax = Settings.PulseMaxBrightness / 100.0;
 
@@ -189,8 +216,8 @@ public sealed class MusicVisualizer : IDisposable
                         frame[key.LightIndex] = Color(height / (double)(Rows - 1), column / (double)Columns, 1);
                     break;
                 case MusicEffect.Pulse:
-                    if (bass > 0.05 || pulseMin > 0)
-                        frame[key.LightIndex] = Color(bass, distance, pulseMin + (pulseMax - pulseMin) * bass);
+                    if (pulse > 0.05 || pulseMin > 0)
+                        frame[key.LightIndex] = Color(pulse, distance, pulseMin + (pulseMax - pulseMin) * pulse);
                     break;
                 case MusicEffect.Ripple:
                     if (distance < overall * 1.3)

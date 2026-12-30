@@ -41,9 +41,10 @@ public partial class MusicPage : Page
         Sensitivity.Value = s.Sensitivity;
         PulseMin.Value = s.PulseMinBrightness;
         PulseMax.Value = s.PulseMaxBrightness;
+        PulseFade.Value = s.PulseFadeMs / 1000.0;
         _loading = false;
         UpdateSingleColor();
-        UpdatePulseRange();
+        UpdatePulseOptions();
 
         _preview.Tick += (_, _) => ShowFrame();
         App.Music.PropertyChanged += (_, _) => UpdateState();
@@ -106,9 +107,9 @@ public partial class MusicPage : Page
 
     private void UpdateSingleColor() => SingleColor.Visibility = ColorSingle.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
 
-    /// <summary>The brightness range only means something to the bass pulse.</summary>
-    private void UpdatePulseRange() =>
-        PulseRange.Visibility = (Effects.SelectedItem as EffectItem)?.Effect == MusicEffect.Pulse ? Visibility.Visible : Visibility.Collapsed;
+    /// <summary>The brightness range and fade only mean something to the bass pulse.</summary>
+    private void UpdatePulseOptions() =>
+        PulseOptions.Visibility = (Effects.SelectedItem as EffectItem)?.Effect == MusicEffect.Pulse ? Visibility.Visible : Visibility.Collapsed;
 
     private void OnPulseRangeChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
@@ -126,7 +127,7 @@ public partial class MusicPage : Page
     {
         if (_loading || !IsInitialized) return;
         UpdateSingleColor();
-        UpdatePulseRange();
+        UpdatePulseOptions();
         var s = App.Settings.Music;
         s.Effect = (Effects.SelectedItem as EffectItem)?.Effect ?? MusicEffect.Bars;
         s.ColorMode = ColorRainbow.IsChecked == true ? MusicColorMode.Rainbow
@@ -135,6 +136,7 @@ public partial class MusicPage : Page
         s.Sensitivity = (int)Sensitivity.Value;
         s.PulseMinBrightness = (int)PulseMin.Value;
         s.PulseMaxBrightness = (int)PulseMax.Value;
+        s.PulseFadeMs = (int)Math.Round(PulseFade.Value * 1000);
         App.Settings.Save();
         // The visualizer reads these on every frame, so a running session picks them up at once.
         App.Music.Visualizer.Settings = s;
