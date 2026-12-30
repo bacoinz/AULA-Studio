@@ -108,6 +108,9 @@ public sealed class AulaKeyboard(IAulaTransport transport, TimeSpan? commandDela
     private static readonly TimeSpan RealtimeCommandDelay = TimeSpan.FromMilliseconds(5);
     private static readonly TimeSpan RealtimeSliceDelay = TimeSpan.FromMilliseconds(2);
 
+    /// <summary>Few, since a report that times out has already held the stream up for seconds.</summary>
+    private const int RealtimeRetries = 2;
+
     /// <summary>
     /// Shows one live frame of per-key colours (FUN_00432920 via FUN_0044efb0, used for music mode).
     /// Paced at 5 ms per command and 2 ms per slice like the vendor, so it can run ~20 times a second.
@@ -119,8 +122,9 @@ public sealed class AulaKeyboard(IAulaTransport transport, TimeSpan? commandDela
         SendFast(Commands.RealtimeInit());
         for (var offset = 0; offset < frame.Length; offset += Commands.ReportSize)
         {
-            transport.SetFeature(frame.AsSpan(offset, Commands.ReportSize));
-            Trace?.Invoke($"set+{offset}", frame[offset..(offset + Commands.ReportSize)]);
+            var slice = frame[offset..(offset + Commands.ReportSize)];
+            RetryFast(() => transport.SetFeature(slice));
+            Trace?.Invoke($"set+{offset}", slice);
             _sleep(RealtimeSliceDelay);
         }
         SendFast(Commands.Apply());
@@ -129,11 +133,29 @@ public sealed class AulaKeyboard(IAulaTransport transport, TimeSpan? commandDela
     private void SendFast(byte[] report)
     {
         _sleep(RealtimeCommandDelay);
-        transport.SetFeature(report);
+        RetryFast(() => transport.SetFeature(report));
         Trace?.Invoke("set", report);
         _sleep(RealtimeCommandDelay);
-        var reply = transport.GetFeature(report);
+        byte[] reply = [];
+        RetryFast(() => reply = transport.GetFeature(report));
         Trace?.Invoke("get", reply);
+    }
+
+    /// <summary>USB now and then times out on a single report; sending it again keeps the stream alive.</summary>
+    private void RetryFast(Action send)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                send();
+                return;
+            }
+            catch (AulaException) when (attempt < RealtimeRetries)
+            {
+                _sleep(RealtimeCommandDelay);
+            }
+        }
     }
 
     /// <summary>Uploads an image to the screen. Writes the keyboard's flash; aborts on the first missing acknowledgement.</summary>

@@ -289,6 +289,9 @@
   <data name="Music_ColorRainbow" xml:space="preserve"><value>Rainbow</value></data>
   <data name="Music_ColorSingle" xml:space="preserve"><value>One colour</value></data>
   <data name="Music_Sensitivity" xml:space="preserve"><value>Sensitivity</value></data>
+  <data name="Music_PulseMin" xml:space="preserve"><value>Min brightness</value></data>
+  <data name="Music_PulseMax" xml:space="preserve"><value>Max brightness</value></data>
+  <data name="Music_PulseFade" xml:space="preserve"><value>Fade-out time</value></data>
   <data name="Music_Note" xml:space="preserve"><value>Works while the app is open (in the tray too). When you stop, the keyboard goes back to your lighting; any other change to the keyboard also ends this mode.</value></data>
   <data name="Screen_Compose" xml:space="preserve"><value>Create image</value></data>
   <data name="Composer_Title" xml:space="preserve"><value>Create an image for the screen</value></data>
