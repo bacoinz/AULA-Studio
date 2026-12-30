@@ -9,7 +9,21 @@ internal sealed class FakeTransport : IAulaTransport
     public int? StopAckingAtPage { get; init; }
     private int _pages;
 
-    public void SetFeature(ReadOnlySpan<byte> report) => Log.Add(("set", report.ToArray()));
+    /// <summary>Rejects this many reports in a row, starting with report number <see cref="RejectFrom"/> (0-based).</summary>
+    public int Rejections { get; set; }
+    public int RejectFrom { get; init; }
+    private int _sets;
+
+    public void SetFeature(ReadOnlySpan<byte> report)
+    {
+        if (_sets >= RejectFrom && Rejections > 0)
+        {
+            Rejections--;
+            throw new AulaException("Feature report rejected.");
+        }
+        _sets++;
+        Log.Add(("set", report.ToArray()));
+    }
 
     public byte[] GetFeature(ReadOnlySpan<byte> request)
     {
