@@ -27,6 +27,12 @@ public sealed class MusicSettings
 
     /// <summary>1–10; 5 suits normal listening volume.</summary>
     public int Sensitivity { get; set; } = 5;
+
+    /// <summary>Bass pulse brightness with no bass, 0–100 %. Above 0 the keys never go fully dark.</summary>
+    public int PulseMinBrightness { get; set; } = 0;
+
+    /// <summary>Bass pulse brightness at full bass, 0–100 %.</summary>
+    public int PulseMaxBrightness { get; set; } = 100;
 }
 
 /// <summary>
@@ -170,6 +176,8 @@ public sealed class MusicVisualizer : IDisposable
         var frame = new Dictionary<int, (byte, byte, byte)>();
         var bass = levels.Take(4).Average();
         var overall = levels.Average();
+        var pulseMin = Settings.PulseMinBrightness / 100.0;
+        var pulseMax = Settings.PulseMaxBrightness / 100.0;
 
         foreach (var (key, column, height, distance) in _keys)
         {
@@ -181,8 +189,8 @@ public sealed class MusicVisualizer : IDisposable
                         frame[key.LightIndex] = Color(height / (double)(Rows - 1), column / (double)Columns, 1);
                     break;
                 case MusicEffect.Pulse:
-                    if (bass > 0.05)
-                        frame[key.LightIndex] = Color(bass, distance, bass);
+                    if (bass > 0.05 || pulseMin > 0)
+                        frame[key.LightIndex] = Color(bass, distance, pulseMin + (pulseMax - pulseMin) * bass);
                     break;
                 case MusicEffect.Ripple:
                     if (distance < overall * 1.3)

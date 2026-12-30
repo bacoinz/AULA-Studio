@@ -59,6 +59,28 @@
                         <ui:TextBlock Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right"
                                       Text="{Binding Value, ElementName=Sensitivity}" />
                     </Grid>
+
+                    <Grid x:Name="PulseRange" Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130" />
+                            <ColumnDefinition Width="*" MaxWidth="420" />
+                            <ColumnDefinition Width="48" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <ui:TextBlock VerticalAlignment="Center" Text="{l:Tr Music_PulseMin}" />
+                        <Slider x:Name="PulseMin" Grid.Column="1" Minimum="0" Maximum="100" TickFrequency="5" LargeChange="10" SmallChange="5"
+                                IsSnapToTickEnabled="True" TickPlacement="BottomRight" ValueChanged="OnPulseRangeChanged" />
+                        <ui:TextBlock Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right"
+                                      Text="{Binding Value, ElementName=PulseMin, StringFormat={}{0:0}%}" />
+                        <ui:TextBlock Grid.Row="1" Margin="0,8,0,0" VerticalAlignment="Center" Text="{l:Tr Music_PulseMax}" />
+                        <Slider x:Name="PulseMax" Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" Minimum="0" Maximum="100" Value="100" TickFrequency="5" LargeChange="10" SmallChange="5"
+                                IsSnapToTickEnabled="True" TickPlacement="BottomRight" ValueChanged="OnPulseRangeChanged" />
+                        <ui:TextBlock Grid.Row="1" Grid.Column="2" Margin="0,8,0,0" VerticalAlignment="Center" TextAlignment="Right"
+                                      Text="{Binding Value, ElementName=PulseMax, StringFormat={}{0:0}%}" />
+                    </Grid>
                 </StackPanel>
             </ui:Card>
             <ui:TextBlock Margin="0,8,0,0" FontSize="12" TextWrapping="Wrap"

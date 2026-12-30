@@ -39,8 +39,11 @@ public partial class MusicPage : Page
         if (ColorSwatches.TryParse(s.Color, out var c)) SingleColor.Color = c;
         SingleColor.ColorChanged += _ => OnSettingChanged(this, new RoutedEventArgs());
         Sensitivity.Value = s.Sensitivity;
+        PulseMin.Value = s.PulseMinBrightness;
+        PulseMax.Value = s.PulseMaxBrightness;
         _loading = false;
         UpdateSingleColor();
+        UpdatePulseRange();
 
         _preview.Tick += (_, _) => ShowFrame();
         App.Music.PropertyChanged += (_, _) => UpdateState();
@@ -103,16 +106,35 @@ public partial class MusicPage : Page
 
     private void UpdateSingleColor() => SingleColor.Visibility = ColorSingle.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
 
+    /// <summary>The brightness range only means something to the bass pulse.</summary>
+    private void UpdatePulseRange() =>
+        PulseRange.Visibility = (Effects.SelectedItem as EffectItem)?.Effect == MusicEffect.Pulse ? Visibility.Visible : Visibility.Collapsed;
+
+    private void OnPulseRangeChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_loading || !IsInitialized) return;
+        // Dragging one end past the other takes it along, so the minimum never exceeds the maximum.
+        if (PulseMin.Value > PulseMax.Value)
+        {
+            if (sender == PulseMin) PulseMax.Value = PulseMin.Value;
+            else PulseMin.Value = PulseMax.Value;
+        }
+        OnSettingChanged(sender, e);
+    }
+
     private void OnSettingChanged(object sender, RoutedEventArgs e)
     {
         if (_loading || !IsInitialized) return;
         UpdateSingleColor();
+        UpdatePulseRange();
         var s = App.Settings.Music;
         s.Effect = (Effects.SelectedItem as EffectItem)?.Effect ?? MusicEffect.Bars;
         s.ColorMode = ColorRainbow.IsChecked == true ? MusicColorMode.Rainbow
             : ColorSingle.IsChecked == true ? MusicColorMode.Single : MusicColorMode.Heat;
         s.Color = ColorSwatches.Hex(SingleColor.Color);
         s.Sensitivity = (int)Sensitivity.Value;
+        s.PulseMinBrightness = (int)PulseMin.Value;
+        s.PulseMaxBrightness = (int)PulseMax.Value;
         App.Settings.Save();
         // The visualizer reads these on every frame, so a running session picks them up at once.
         App.Music.Visualizer.Settings = s;
